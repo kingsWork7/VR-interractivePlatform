@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Headset info</title>
+  <style>
+    canvas {
+      border: 1px solid #ccc;
+      display: block;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!--<canvas id="pdf-canvas"></canvas>-->
+  <div id="pdf-container"></div>
+
+  <!-- PDF.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    const url = "ManualPDF.pdf"; // Local PDF file
+
+    const container = document.getElementById('pdf-container');
+
+    pdfjsLib.getDocument(url).promise.then(pdf => {
+      const totalPages = pdf.numPages;
+
+      for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
+        pdf.getPage(pageNumber).then(page => {
+          const viewport = page.getViewport({ scale: 1.5 });
+
+          const canvas = document.createElement('canvas');
+          canvas.className = 'pdf-page';
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          container.appendChild(canvas);
+
+          const context = canvas.getContext('2d');
+          page.render({ canvasContext: context, viewport: viewport });
+        });
+      }
+    }).catch(err => {
+      console.error("PDF loading error:", err);
+    });
+  </script>
+
+    <!-- Button to send request to backend -->
+    <div>
+        <button id="sendRequestButton">I read this article!</button>
+    </div>
+
+    <script src="env.js"></script>
+    <script>
+        const userName = localStorage.getItem("userName");
+
+        // Event listener for the button
+        document.getElementById('sendRequestButton').onclick = async function() {
+            try {
+                // Example: Game ID is hardcoded here, but it can be dynamic
+
+                async function giveBadgeToUser(userName, badgeName) {
+   
+                const payload = {
+                    "user_name": userName,
+                    "badge_name": badgeName
+                  };
+
+                  try {
+                    const response = await fetch(window.env.API_URL + '/api/badge/give', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json'
+                      },
+                      body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                      const message = await response.text();
+                      console.log('Success:', message);
+                    } else {
+                      const errorText = await response.text();
+                      console.error('Error:', errorText);
+                    }
+                  } catch (err) {
+                    console.error('Fetch error:', err);
+                  }
+                }
+
+                giveBadgeToUser(userName,"level1");
+                
+                // Send GET request to backend
+                const response = await fetch(window.env.API_URL+`/api/overworld/increaseAccess/${userName}`, {
+                    method: 'POST',   // Ensure the POST method is being used
+                    headers: {
+                        'Content-Type': 'application/json',  // Set the content type for JSON if required
+                    },
+                });
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                else
+                {
+                    // Parse JSON response
+                    const data = await response.json();
+
+                    // Handle the backend response if necessary
+                    console.log('Backend Response:', data);
+
+                    // Go back to the previous page after the request is successful
+                    //window.history.back();
+                    window.close();
+                }
+
+                
+            } catch (error) {
+                // Handle any errors (e.g., network issues, backend errors)
+                console.error('Error:', error);
+                // Go back to the previous page even if there's an error (optional)
+  //              window.history.back();
+            }
+        };
+    </script>
+</body>
+</html>

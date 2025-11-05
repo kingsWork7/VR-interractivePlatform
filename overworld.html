@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .button-container {
+            margin-bottom: 20px;
+        }
+
+        .button-container a {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px;
+            background-color: #007BFF;
+            color: white;
+            
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .button-container a:hover {
+            background-color: #0056b3;
+        }
+
+         iframe {
+            width: 105%;
+            height: 600px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="button-container">
+        <a href="leaderboard.html">See Leaderboard</a>
+        <a href="halloffame.html">See Hall of Fame</a>
+    </div>
+
+    <iframe
+        id="game-frame"
+        src="https://pitportfolio.z6.web.core.windows.net/yondas-quest/overworld/index.html"
+        allow="fullscreen"
+    ></iframe>
+
+        <script>
+            const iframe = document.getElementById("game-frame");
+            const playerName = localStorage.getItem("userName");
+
+            // Wait for the iframe to say it's ready
+            window.addEventListener("message", (event) => 
+            {
+                if (event.data?.call === "iframeReady") {
+                iframe.contentWindow.postMessage(
+                    { call: "sendPlayerName", value: playerName },
+                    "https://pitportfolio.z6.web.core.windows.net"
+                );
+                }
+            });
+    </script>
+
+
+</body>
+</html>
